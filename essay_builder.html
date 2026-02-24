@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Essay Builder</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&family=Roboto:wght@400;500;600;700&display=swap');
+        
+        :root {
+            --bg-light: #F7FAFC;
+            --bg-lighter: #EDF2F7;
+            --accent-blue: #4A90E2;
+            --accent-teal: #50B5A0;
+            --accent-navy: #2C5F7C;
+            --success-green: #52C98F;
+            --warning-amber: #F5A623;
+            --text-dark: #2D3748;
+            --text-medium: #4A5568;
+            --text-light: #718096;
+            --text-muted: #A0AEC0;
+            --card-white: #FFFFFF;
+            --card-overlay: rgba(255, 255, 255, 0.92);
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.12);
+        }
+        
+        * { box-sizing: border-box; }
+        
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+            background: var(--bg-light) !important;
+            color: var(--text-dark) !important;
+            min-height: 100vh;
+        }
+        body::before { display: none; }
+        #root { position: relative; z-index: 2; }
+        .bg-clip-text { -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Ubuntu', sans-serif !important;
+            font-weight: 700 !important;
+            color: var(--text-dark) !important;
+            letter-spacing: -0.01em;
+        }
+        p, span, div, label, li, button, input, textarea { font-family: 'Roboto', sans-serif !important; }
+        
+        .bg-gradient-to-r, .bg-gradient-to-br, .bg-white {
+            background: var(--card-white) !important;
+            border: 1px solid rgba(74, 144, 226, 0.12) !important;
+            box-shadow: var(--shadow-md) !important;
+        }
+        .bg-gradient-to-br.from-pink-100 { background: transparent !important; }
+        .bg-gradient-to-br.from-blue-400 {
+            background: rgba(74, 144, 226, 0.06) !important;
+            border: 1px solid rgba(74, 144, 226, 0.15) !important;
+            border-left: 4px solid var(--accent-blue) !important;
+        }
+        .bg-gradient-to-br.from-green-400, .bg-gradient-to-r.from-green-400 {
+            background: rgba(82, 201, 143, 0.06) !important;
+            border: 1px solid rgba(82, 201, 143, 0.15) !important;
+            border-left: 4px solid var(--success-green) !important;
+        }
+        .bg-gradient-to-br.from-purple-400, .bg-gradient-to-r.from-purple-400, .bg-gradient-to-r.from-indigo-400 {
+            background: rgba(80, 181, 160, 0.06) !important;
+            border: 1px solid rgba(80, 181, 160, 0.15) !important;
+            border-left: 4px solid var(--accent-teal) !important;
+        }
+        .bg-gradient-to-br.from-orange-400, .bg-gradient-to-br.from-yellow-400 {
+            background: rgba(245, 166, 35, 0.06) !important;
+            border: 1px solid rgba(245, 166, 35, 0.15) !important;
+            border-left: 4px solid var(--warning-amber) !important;
+        }
+        .bg-gradient-to-br.from-cyan-400 {
+            background: rgba(44, 95, 124, 0.06) !important;
+            border: 1px solid rgba(44, 95, 124, 0.15) !important;
+            border-left: 4px solid var(--accent-navy) !important;
+        }
+        .bg-gradient-to-r.from-pink-400 {
+            background: rgba(80, 181, 160, 0.06) !important;
+            border: 1px solid rgba(80, 181, 160, 0.15) !important;
+            border-left: 4px solid var(--accent-teal) !important;
+        }
+        .bg-gradient-to-r:hover, .bg-gradient-to-br:hover, .bg-white:hover {
+            border-color: rgba(74, 144, 226, 0.25) !important;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md), 0 0 0 1px rgba(74, 144, 226, 0.1) !important;
+        }
+        button {
+            font-family: 'Roboto', sans-serif !important;
+            font-weight: 600 !important;
+            transition: all 0.3s ease !important;
+        }
+        button.bg-gradient-to-r {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-teal)) !important;
+            color: white !important;
+            border: none !important;
+            box-shadow: 0 4px 12px rgba(74, 144, 226, 0.25) !important;
+        }
+        button.bg-gradient-to-r.from-purple-600, button.bg-gradient-to-r.from-indigo-600 {
+            background: linear-gradient(135deg, var(--accent-navy), var(--accent-teal)) !important;
+            box-shadow: 0 4px 12px rgba(44, 95, 124, 0.25) !important;
+        }
+        button.bg-gradient-to-r.from-orange-600 {
+            background: linear-gradient(135deg, var(--warning-amber), var(--accent-teal)) !important;
+            box-shadow: 0 4px 12px rgba(245, 166, 35, 0.25) !important;
+        }
+        button.bg-white { background: white !important; color: var(--text-dark) !important; border: 2px solid var(--bg-lighter) !important; }
+        button.bg-white:hover { background: var(--bg-lighter) !important; border-color: var(--accent-blue) !important; }
+        button:hover { transform: translateY(-2px) !important; }
+        input[type="text"], textarea, select {
+            background: white !important;
+            border: 2px solid var(--bg-lighter) !important;
+            border-radius: 12px !important;
+            color: var(--text-dark) !important;
+            font-family: 'Roboto', sans-serif !important;
+        }
+        input::placeholder, textarea::placeholder { color: var(--text-muted) !important; }
+        input:focus, textarea:focus {
+            border-color: var(--accent-blue) !important;
+            box-shadow: 0 0 0 4px rgba(74, 144, 226, 0.1) !important;
+        }
+        .bg-gradient-to-r.from-purple-600.via-pink-600 {
+            background: white !important;
+            border: 2px solid rgba(74, 144, 226, 0.15) !important;
+            box-shadow: var(--shadow-md) !important;
+        }
+        .bg-white\/20 { background: var(--bg-lighter) !important; border: 1px solid rgba(74, 144, 226, 0.12) !important; }
+        h1.bg-gradient-to-r { background: none !important; color: #000000 !important; -webkit-text-fill-color: #000000 !important; }
+        .text-gray-700, .text-gray-800, .text-gray-900, p, span, div, label, li { color: var(--text-dark) !important; }
+        .text-blue-600, .text-blue-700, .text-blue-900 { color: var(--accent-blue) !important; }
+        .text-purple-600, .text-purple-700, .text-purple-800 { color: var(--accent-navy) !important; }
+        .text-green-600, .text-green-700, .text-green-800 { color: var(--success-green) !important; }
+        .text-orange-700, .text-orange-800 { color: var(--warning-amber) !important; }
+        .text-red-700 { color: #E53E3E !important; }
+        .bg-yellow-300, .bg-yellow-400 { background: rgba(245, 166, 35, 0.15) !important; color: var(--text-dark) !important; }
+        .bg-purple-50, .bg-green-50, .bg-blue-50, .bg-cyan-50, .bg-orange-50, .bg-red-100, .bg-green-100, .bg-yellow-100 { background: var(--bg-lighter) !important; }
+        .border-blue-300, .border-blue-400 { border-color: var(--accent-blue) !important; }
+        .border-green-300, .border-green-400 { border-color: var(--success-green) !important; }
+        .border-purple-300, .border-purple-400 { border-color: var(--accent-navy) !important; }
+        .border-yellow-400, .border-yellow-600, .border-orange-400 { border-color: var(--warning-amber) !important; }
+        ::-webkit-scrollbar { width: 12px; }
+        ::-webkit-scrollbar-track { background: var(--bg-lighter); }
+        ::-webkit-scrollbar-thumb { background: rgba(74, 144, 226, 0.3); border-radius: 6px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(74, 144, 226, 0.5); }
+        .shadow-xl, .shadow-2xl { box-shadow: var(--shadow-md) !important; }
+        .bg-gradient-to-r.from-blue-500, .bg-gradient-to-r.from-green-500, .bg-gradient-to-r.from-orange-500,
+        .bg-gradient-to-r.from-purple-500, .bg-gradient-to-r.from-indigo-500, .bg-gradient-to-r.from-pink-500 {
+            background: white !important;
+            border: 2px solid var(--bg-lighter) !important;
+            color: var(--text-dark) !important;
+        }
+
+        /* ── Full Essay Styles ── */
+        .essay-page {
+            background: #fff;
+            font-family: 'Times New Roman', Times, serif !important;
+            font-size: 12pt;
+            line-height: 2;
+            color: #1a1a1a !important;
+            padding: 1in;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+        .essay-paragraph {
+            margin: 0 0 1.5em 0;
+            text-indent: 0.5in;
+            text-align: justify;
+            color: #1a1a1a !important;
+            font-family: 'Times New Roman', Times, serif !important;
+        }
+        .essay-paragraph * {
+            font-family: 'Times New Roman', Times, serif !important;
+            color: #1a1a1a !important;
+        }
+
+        @media (max-width: 768px) {
+            body { font-size: 14px; }
+            h1 { font-size: 2rem !important; }
+            .essay-page { padding: 0.5in; }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const Trophy = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+            </svg>
+        );
+        const Clock = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+        );
+        const Star = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+            </svg>
+        );
+        const Flame = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z" />
+            </svg>
+        );
+        const Zap = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+        );
+        const Award = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+        );
+
+        function EssayBuilder() {
+            const [activeSection, setActiveSection] = useState('thesis');
+            const [freeWriteMode, setFreeWriteMode] = useState(false);
+            const [claim, setClaim] = useState('');
+            const [reasons, setReasons] = useState(['', '', '']);
+            const [conjunction, setConjunction] = useState('because');
+            const [selectedConjunctions, setSelectedConjunctions] = useState(['because', 'because', 'because']);
+            
+            const [bodyParagraphs, setBodyParagraphs] = useState([
+                { transition: '', leadIn: '', quote: '', citation: '', customTransition: '', customLeadIn: '', useCustomTransition: false, useCustomLeadIn: false },
+                { transition: '', leadIn: '', quote: '', citation: '', customTransition: '', customLeadIn: '', useCustomTransition: false, useCustomLeadIn: false },
+                { transition: '', leadIn: '', quote: '', citation: '', customTransition: '', customLeadIn: '', useCustomTransition: false, useCustomLeadIn: false }
+            ]);
+            
+            const [eeePractice, setEeePractice] = useState([
+                { evidence: '', elaboration: '', extension: '' },
+                { evidence: '', elaboration: '', extension: '' },
+                { evidence: '', elaboration: '', extension: '' }
+            ]);
+            
+            const [currentBodyParagraph, setCurrentBodyParagraph] = useState(0);
+            const [introduction, setIntroduction] = useState('');
+            const [conclusion, setConclusion] = useState('');
+            
+            const [freeWriteParagraphs, setFreeWriteParagraphs] = useState({
+                intro: '', body1: '', body2: '', body3: '', conclusion: ''
+            });
+            
+            const [points, setPoints] = useState(0);
+            const [timeRemaining, setTimeRemaining] = useState(3600);
+            const [timerActive, setTimerActive] = useState(false);
+            const [achievements, setAchievements] = useState([]);
+            const [usedVocab, setUsedVocab] = useState([]);
+
+            const transitions = [
+                "First and foremost,", "Additionally,", "Furthermore,", "Moreover,",
+                "On the other hand,", "In contrast,", "Similarly,", "Most importantly,"
+            ];
+
+            const leadInTemplates = [
+                "in chapter [X], when [character] [action],",
+                "according to the text,",
+                "the author demonstrates this by showing",
+                "this is evident when",
+                "for example,",
+                "as shown in the story,"
+            ];
+
+            const elaborationStrategies = [
+                { name: "Explanation", description: "Explain how the evidence supports the claim in your own words.", example: "This quote shows Atticus's courage because he is willing to defend Tom Robinson even though he knows most of the town is against him." },
+                { name: "Cause and Effect", description: "Describe what led to the situation in the evidence and its impact.", example: "Because Atticus defends Tom Robinson, he faces criticism from the townspeople. This demonstrates his bravery, as he continues despite the backlash." },
+                { name: "Real-World Connection", description: "Relate the evidence to something from history, current events, or personal experience.", example: "In today's world, many lawyers take on difficult cases that challenge social norms, just like Atticus does in the novel." },
+                { name: "Significance Statement", description: "Explain why the evidence is important to the overall argument.", example: "This moment is significant because it highlights Atticus's strong moral compass and his willingness to fight for justice." }
+            ];
+
+            const vocabularyLists = {
+                literaryTerms: { category: "📘 Literary Terms (Nouns)", words: ["theme","conflict","character","setting","plot","climax","resolution","protagonist","antagonist","narrator","symbolism","motif","tone","mood","perspective"], points: 10 },
+                essayTerms: { category: "📝 Essay & Argument Terms", words: ["thesis","claim","counterclaim","rebuttal","argument","evidence","reasoning","analysis","citation","credibility","context","introduction","conclusion","paragraph","transition"], points: 10 },
+                academicNouns: { category: "🎯 Academic & Analytical Nouns", words: ["significance","impact","influence","development","contrast","comparison","structure","purpose","intention","interpretation"], points: 15 },
+                literaryVerbs: { category: "🏃 Strong Verbs - Literary Analysis", words: ["analyze","examine","interpret","explain","describe","compare","contrast","summarize","illustrate","demonstrate"], points: 15 },
+                argumentVerbs: { category: "🏃 Strong Verbs - Argument Writing", words: ["argue","assert","support","defend","refute","challenge","justify","persuade","convince","propose"], points: 15 },
+                thinkingVerbs: { category: "🏃 Strong Verbs - Deeper Thinking", words: ["emphasize","suggest","imply","reveal","convey","establish","reinforce","highlight","develop","synthesize"], points: 20 },
+                literaryAdjectives: { category: "🎨 Descriptive Adjectives - Literary", words: ["complex","dynamic","static","internal","external","symbolic","dramatic","suspenseful","emotional","significant"], points: 15 },
+                argumentAdjectives: { category: "🎨 Descriptive Adjectives - Argument", words: ["persuasive","convincing","logical","reasonable","credible","valid","biased","objective","subjective","relevant"], points: 15 },
+                academicAdjectives: { category: "🎨 Descriptive Adjectives - Academic", words: ["specific","detailed","effective","compelling","thoughtful","critical","analytical"], points: 15 },
+                transitionWords: { category: "🔁 Transition Words & Phrases", words: ["furthermore","moreover","similarly","likewise","however","nevertheless","consequently","therefore","thus","accordingly","whereas","although","unlike"], points: 10 },
+                adverbs: { category: "📚 Academic Adverbs", words: ["clearly","effectively","logically","thoughtfully","intentionally","carefully","directly","indirectly","primarily","specifically","generally","initially","consistently","significantly","frequently","occasionally","deeply","thoroughly","explicitly"], points: 15 }
+            };
+
+            useEffect(() => {
+                let interval;
+                if (timerActive && timeRemaining > 0) {
+                    interval = setInterval(() => setTimeRemaining(prev => prev - 1), 1000);
+                } else if (timeRemaining === 0) {
+                    setTimerActive(false);
+                    addAchievement('⏰ Time\'s Up! You completed what you could!');
+                }
+                return () => clearInterval(interval);
+            }, [timerActive, timeRemaining]);
+
+            const formatTime = (seconds) => {
+                const mins = Math.floor(seconds / 60);
+                const secs = seconds % 60;
+                return `${mins}:${secs.toString().padStart(2, '0')}`;
+            };
+
+            const addAchievement = (achievement) => {
+                if (!achievements.includes(achievement)) setAchievements([...achievements, achievement]);
+            };
+
+            const addPoints = (amount, reason) => {
+                setPoints(prev => prev + amount);
+                if (reason) addAchievement(reason);
+            };
+
+            const checkVocabulary = (text) => {
+                if (!text) return;
+                const wordsInText = text.toLowerCase().match(/\b\w+\b/g) || [];
+                const newVocabFound = [];
+                Object.entries(vocabularyLists).forEach(([key, list]) => {
+                    list.words.forEach(word => {
+                        const wordLower = word.toLowerCase();
+                        if (wordsInText.includes(wordLower) && !usedVocab.some(v => v.word === word)) {
+                            newVocabFound.push({ word, category: list.category, points: list.points });
+                        }
+                    });
+                });
+                if (newVocabFound.length > 0) {
+                    setUsedVocab(prev => [...prev, ...newVocabFound]);
+                    newVocabFound.forEach(vocab => addPoints(vocab.points, `📚 Academic Vocabulary! Used "${vocab.word}" (+${vocab.points} points)`));
+                }
+            };
+
+            const checkGrammarAndMechanics = (text, paragraphName) => {
+                if (!text || text.trim().length === 0) return 0;
+                const trimmed = text.trim();
+                const words = trimmed.split(/\s+/);
+                const wordCount = words.length;
+                let totalPoints = 0;
+                let achiev = [];
+                if (wordCount >= 100) { totalPoints += 100; achiev.push('💎 Excellent length! 100+ words'); }
+                else if (wordCount >= 75) { totalPoints += 70; achiev.push('🌟 Great length! 75+ words'); }
+                else if (wordCount >= 50) { totalPoints += 50; achiev.push('✨ Good length! 50+ words'); }
+                else if (wordCount >= 30) { totalPoints += 30; achiev.push('✅ Solid start! 30+ words'); }
+                const firstChar = trimmed.charAt(0);
+                if (firstChar === firstChar.toUpperCase() && firstChar !== firstChar.toLowerCase()) { totalPoints += 10; achiev.push('✓ First word capitalized'); }
+                const hasProperI = !/ i /g.test(' ' + text + ' ') && !text.startsWith('i ') && !text.endsWith(' i');
+                if (hasProperI && text.includes('I')) { totalPoints += 10; achiev.push('✓ "I" properly capitalized'); }
+                const lastChar = trimmed.charAt(trimmed.length - 1);
+                if (['.', '!', '?'].includes(lastChar)) { totalPoints += 10; achiev.push('✓ Ends with punctuation'); }
+                const sentences = trimmed.split(/[.!?]+/).filter(s => s.trim().length > 0);
+                if (sentences.length >= 2 && wordCount >= 40) { totalPoints += 20; achiev.push('✓ Multiple complete sentences'); }
+                const properNouns = text.match(/\s+[A-Z][a-z]+/g);
+                if (properNouns && properNouns.length > 0) { totalPoints += 10; achiev.push('✓ Proper nouns capitalized'); }
+                return { points: totalPoints, achievements: achiev };
+            };
+
+            const handleReasonChange = (index, value) => {
+                const newReasons = [...reasons];
+                const oldValue = newReasons[index];
+                newReasons[index] = value;
+                setReasons(newReasons);
+                if (value.length > 10 && oldValue.length <= 10) addPoints(15, `✅ Reason ${index + 1} Complete! Keep going!`);
+            };
+
+            const handleClaimComplete = () => {
+                if (claim && reasons.every(r => r.trim())) {
+                    if (points < 50) addPoints(50, '🎯 Thesis Master! Created a complete thesis statement!');
+                    if (!timerActive) setTimerActive(true);
+                }
+            };
+
+            useEffect(() => { handleClaimComplete(); }, [claim, reasons]);
+
+            const syncTLQCToEEE = (index) => {
+                const para = bodyParagraphs[index];
+                const transition = para.useCustomTransition ? para.customTransition : para.transition;
+                const leadIn = para.useCustomLeadIn ? para.customLeadIn : para.leadIn;
+                const quote = para.quote;
+                const citation = para.citation;
+                if (transition || leadIn || quote || citation) {
+                    const newEEE = [...eeePractice];
+                    let evidenceParts = [];
+                    if (transition) evidenceParts.push(transition);
+                    if (leadIn) evidenceParts.push(leadIn);
+                    if (quote) evidenceParts.push(`"${quote}"`);
+                    if (citation) evidenceParts.push(`(${citation})`);
+                    if (evidenceParts.length > 0) {
+                        newEEE[index].evidence = evidenceParts.join(' ').trim();
+                        setEeePractice(newEEE);
+                    }
+                }
+            };
+
+            const updateBodyParagraph = (index, field, value) => {
+                const newParagraphs = [...bodyParagraphs];
+                const oldValue = newParagraphs[index][field];
+                newParagraphs[index][field] = value;
+                setBodyParagraphs(newParagraphs);
+                if (field === 'transition' && value && !oldValue) addPoints(10, `✨ Transition Added for Paragraph ${index + 1}!`);
+                if (field === 'leadIn' && value && !oldValue) addPoints(10, `📝 Lead-In Added for Paragraph ${index + 1}!`);
+                if (field === 'quote' && value.length > 10 && oldValue.length <= 10) addPoints(15, `💬 Quote Added for Paragraph ${index + 1}!`);
+                if (field === 'citation' && value && !oldValue) addPoints(10, `📚 Citation Added for Paragraph ${index + 1}!`);
+                if (field === 'customTransition' && value.length > 10 && !achievements.includes('✨ Creative Writer! Used your own transition!')) addPoints(20, '✨ Creative Writer! Used your own transition!');
+                if (field === 'customLeadIn' && value.length > 15 && !achievements.includes('💡 Original Thinker! Created your own lead-in!')) addPoints(20, '💡 Original Thinker! Created your own lead-in!');
+                setTimeout(() => syncTLQCToEEE(index), 100);
+            };
+
+            useEffect(() => { if (activeSection === 'eee') syncTLQCToEEE(currentBodyParagraph); }, [activeSection, currentBodyParagraph]);
+
+            const updateEEE = (index, field, value) => {
+                const newEEE = [...eeePractice];
+                const oldValue = newEEE[index][field];
+                newEEE[index][field] = value;
+                setEeePractice(newEEE);
+                checkVocabulary(value);
+                const wordCount = value.trim().split(/\s+/).length;
+                const oldWordCount = oldValue ? oldValue.trim().split(/\s+/).length : 0;
+                if (field === 'elaboration') {
+                    if (wordCount >= 75 && oldWordCount < 75) addPoints(50, `💎 Outstanding Elaboration! 75+ words in Paragraph ${index + 1}!`);
+                    else if (wordCount >= 50 && oldWordCount < 50) addPoints(35, `🔥 Excellent Elaboration! 50+ words in Paragraph ${index + 1}!`);
+                    else if (wordCount >= 30 && oldWordCount < 30) addPoints(25, `🌟 Strong Elaboration! 30+ words in Paragraph ${index + 1}!`);
+                    else if (wordCount >= 10 && oldWordCount < 10) addPoints(10, `✍️ Elaboration Started for Paragraph ${index + 1}!`);
+                }
+                if (field === 'extension') {
+                    if (wordCount >= 35 && oldWordCount < 35) addPoints(30, `🏆 Excellent Extension! 35+ words in Paragraph ${index + 1}!`);
+                    else if (wordCount >= 20 && oldWordCount < 20) addPoints(20, `🎯 Strong Extension! 20+ words in Paragraph ${index + 1}!`);
+                    else if (wordCount >= 10 && oldWordCount < 10) addPoints(10, `📌 Extension Started for Paragraph ${index + 1}!`);
+                }
+                if (newEEE[index].evidence && newEEE[index].elaboration && newEEE[index].extension) {
+                    const achievementText = `🌟 EEE Expert! Completed Evidence-Elaboration-Extension for Paragraph ${index + 1}!`;
+                    if (!achievements.includes(achievementText)) addPoints(75, achievementText);
+                }
+            };
+
+            const renderGameStats = () => (
+                <div className="bg-gradient-to-r from-purple-600 via-pink-600 to-red-600 p-6 rounded-2xl shadow-2xl mb-6">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-white">
+                        <div className="bg-white/20 backdrop-blur-sm p-4 rounded-xl flex items-center gap-3">
+                            <Trophy className="w-10 h-10 text-yellow-300" />
+                            <div><div className="text-3xl font-bold">{points}</div><div className="text-sm opacity-90">Points</div></div>
+                        </div>
+                        <div className="bg-white/20 backdrop-blur-sm p-4 rounded-xl flex items-center gap-3">
+                            <Clock className="w-10 h-10 text-blue-300" />
+                            <div><div className="text-3xl font-bold">{formatTime(timeRemaining)}</div><div className="text-sm opacity-90">Time Remaining</div></div>
+                        </div>
+                        <div className="bg-white/20 backdrop-blur-sm p-4 rounded-xl flex items-center gap-3">
+                            <Star className="w-10 h-10 text-green-300" />
+                            <div><div className="text-3xl font-bold">{achievements.length}</div><div className="text-sm opacity-90">Achievements</div></div>
+                        </div>
+                    </div>
+                    {!timerActive && timeRemaining === 3600 && (
+                        <button onClick={() => setTimerActive(true)} className="mt-4 w-full bg-white text-purple-600 font-bold py-3 rounded-xl hover:bg-purple-100 transition-all">
+                            🚀 Start 60-Minute Challenge!
+                        </button>
+                    )}
+                    {achievements.length > 0 && (
+                        <div className="mt-4 bg-white/20 backdrop-blur-sm p-3 rounded-xl">
+                            <div className="text-sm font-bold mb-2 flex items-center gap-2"><Award className="w-4 h-4" /> Recent Achievements:</div>
+                            <div className="space-y-1 text-sm">
+                                {achievements.slice(-3).map((achievement, idx) => <div key={idx} className="opacity-90">{achievement}</div>)}
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+
+            const renderThesisCreator = () => {
+                const conjunctionOptions = ["because", "through", "due to", "since", "as"];
+                return (
+                    <div className="space-y-6">
+                        <div className="bg-gradient-to-br from-blue-400 to-blue-600 p-6 rounded-2xl shadow-xl">
+                            <h3 className="font-bold text-2xl mb-4 text-white flex items-center gap-2">
+                                <Zap className="w-6 h-6 text-yellow-300" /> Build Your Thesis Statement
+                            </h3>
+                            <div className="space-y-4">
+                                <div>
+                                    <label className="block font-semibold mb-2 text-white">Your Claim (Main Argument):</label>
+                                    <input type="text" value={claim} onChange={(e) => { setClaim(e.target.value); if (e.target.value.length > 20 && claim.length <= 20) addPoints(25, '💡 Strong Start! You created a claim!'); }}
+                                        placeholder="e.g., Students should have access to their cell phones during school hours"
+                                        className="w-full p-4 border-4 border-blue-300 rounded-xl focus:border-yellow-400 focus:outline-none text-lg" />
+                                </div>
+                                <div className="grid gap-4">
+                                    <label className="font-semibold text-white text-lg">Three Supporting Reasons:</label>
+                                    {reasons.map((reason, index) => (
+                                        <div key={index} className="space-y-2">
+                                            <div className="flex items-center gap-3">
+                                                <span className="bg-yellow-400 text-blue-900 w-10 h-10 rounded-full flex items-center justify-center font-bold text-xl shadow-lg">{index + 1}</span>
+                                                <input type="text" value={reason} onChange={(e) => handleReasonChange(index, e.target.value)}
+                                                    placeholder={`Reason ${index + 1} (e.g., safety, engagement, learning tools)`}
+                                                    className="flex-1 p-4 border-4 border-blue-300 rounded-xl focus:border-yellow-400 focus:outline-none text-lg" />
+                                            </div>
+                                            {reason && (
+                                                <div className="ml-14 bg-white/20 backdrop-blur-sm p-3 rounded-xl">
+                                                    <label className="text-white font-semibold text-sm mb-2 block">Choose connecting word:</label>
+                                                    <div className="flex flex-wrap gap-2">
+                                                        {conjunctionOptions.map((conj) => (
+                                                            <button key={conj} onClick={() => { const nc = [...selectedConjunctions]; nc[index] = conj; setSelectedConjunctions(nc); }}
+                                                                className={`px-4 py-2 rounded-lg font-semibold text-sm transition-all ${selectedConjunctions[index] === conj ? 'bg-yellow-400 text-blue-900 shadow-lg scale-105' : 'bg-white/80 text-blue-700 hover:bg-white'}`}>
+                                                                {conj}
+                                                            </button>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                            {claim && reasons.every(r => r.trim()) && (
+                                <div className="mt-6 p-5 bg-white rounded-xl border-4 border-green-400 shadow-lg">
+                                    <p className="font-bold text-green-600 mb-2 text-xl flex items-center gap-2"><Star className="w-6 h-6" /> Your Complete Thesis:</p>
+                                    <p className="text-xl italic text-gray-800 leading-relaxed">
+                                        {claim} {reasons.filter(r => r.trim()).map((r, idx) => `${selectedConjunctions[idx]} ${r}`).join(', ')}.
+                                    </p>
+                                </div>
+                            )}
+                        </div>
+                        {claim && reasons.every(r => r.trim()) && (
+                            <div className="bg-gradient-to-br from-yellow-400 to-orange-500 p-6 rounded-2xl shadow-xl">
+                                <h3 className="font-bold text-2xl mb-4 text-white flex items-center gap-2"><Flame className="w-6 h-6" /> 🔄 Watch Your Reasons Transform into Topic Sentences!</h3>
+                                <div className="space-y-4">
+                                    {reasons.map((reason, index) => {
+                                        const ts = ["First and foremost,", "Additionally,", "Furthermore,"];
+                                        return (
+                                            <div key={index} className="bg-white p-5 rounded-xl shadow-lg border-l-8 border-yellow-600">
+                                                <div className="flex items-center gap-3 mb-3">
+                                                    <span className="bg-gradient-to-r from-yellow-500 to-orange-500 text-white px-4 py-2 rounded-lg font-bold text-lg shadow-md">Body Paragraph {index + 1}</span>
+                                                </div>
+                                                <p className="text-gray-700 mb-2 text-lg"><span className="font-semibold">Your Reason:</span> {reason}</p>
+                                                <p className="text-gray-700 mb-2 text-lg"><span className="font-semibold">Connecting Word:</span> <span className="bg-yellow-200 px-2 py-1 rounded">{selectedConjunctions[index]}</span></p>
+                                                <p className="text-blue-700 font-semibold text-lg"><span className="mr-2">→</span><span className="font-semibold">Topic Sentence:</span> {ts[index]} {claim} {selectedConjunctions[index]} {reason}.</p>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                );
+            };
+
+            const renderTLQC = () => {
+                const currentPara = bodyParagraphs[currentBodyParagraph];
+                return (
+                    <div className="space-y-6">
+                        <div className="bg-gradient-to-r from-blue-500 to-purple-500 p-4 rounded-xl text-white">
+                            <p className="text-white"><strong className="text-xl">TLQC Strategy:</strong> Transition → Lead In → Quote → Citation<br />Use this to smoothly integrate evidence into your essay!</p>
+                        </div>
+                        <div className="bg-gradient-to-br from-purple-100 to-pink-100 p-4 rounded-xl">
+                            <label className="font-bold text-lg mb-2 block">Working on Body Paragraph:</label>
+                            <div className="flex gap-2">
+                                {[0,1,2].map((idx) => (
+                                    <button key={idx} onClick={() => setCurrentBodyParagraph(idx)}
+                                        className={`flex-1 py-3 px-4 rounded-lg font-bold text-lg transition-all ${currentBodyParagraph === idx ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg scale-105' : 'bg-white text-gray-700 hover:bg-purple-200'}`}>
+                                        Paragraph {idx + 1}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                        <div className="space-y-6">
+                            <div className="bg-gradient-to-br from-green-400 to-emerald-600 p-6 rounded-2xl shadow-xl">
+                                <h3 className="font-bold mb-3 text-white text-xl">T - Transition</h3>
+                                <p className="text-sm text-white/90 mb-3">Click a transition or write your own for bonus points!</p>
+                                <div className="mb-4">
+                                    <label className="text-white font-semibold mb-2 block">✨ Custom Transition (+20 points):</label>
+                                    <input type="text" value={currentPara.customTransition} onChange={(e) => { updateBodyParagraph(currentBodyParagraph, 'customTransition', e.target.value); checkVocabulary(e.target.value); }}
+                                        placeholder="Write your own creative transition..."
+                                        className="w-full p-3 border-4 border-green-300 rounded-lg focus:border-yellow-400 focus:outline-none" />
+                                    <label className="flex items-center gap-2 mt-2 text-white">
+                                        <input type="checkbox" checked={currentPara.useCustomTransition} onChange={(e) => updateBodyParagraph(currentBodyParagraph, 'useCustomTransition', e.target.checked)} className="w-5 h-5" />
+                                        Use my custom transition
+                                    </label>
+                                </div>
+                                {!currentPara.useCustomTransition && (
+                                    <div className="grid grid-cols-2 gap-2">
+                                        {transitions.map((trans, idx) => (
+                                            <button key={idx} onClick={() => updateBodyParagraph(currentBodyParagraph, 'transition', trans)}
+                                                className={`p-3 rounded-lg border-3 transition-all font-semibold ${currentPara.transition === trans ? 'bg-yellow-400 text-green-900 border-yellow-600 shadow-lg scale-105' : 'bg-white border-green-300 hover:bg-green-100'}`}>
+                                                {trans}
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                            <div className="bg-gradient-to-br from-cyan-400 to-blue-600 p-6 rounded-2xl shadow-xl">
+                                <h3 className="font-bold mb-3 text-white text-xl">L - Lead In</h3>
+                                <p className="text-sm text-white/90 mb-3">Set up your quote with context or create your own!</p>
+                                <div className="mb-4">
+                                    <label className="text-white font-semibold mb-2 block">✨ Custom Lead-In (+20 points):</label>
+                                    <input type="text" value={currentPara.customLeadIn} onChange={(e) => { updateBodyParagraph(currentBodyParagraph, 'customLeadIn', e.target.value); checkVocabulary(e.target.value); }}
+                                        placeholder="Write your own lead-in with context..."
+                                        className="w-full p-3 border-4 border-cyan-300 rounded-lg focus:border-yellow-400 focus:outline-none" />
+                                    <label className="flex items-center gap-2 mt-2 text-white">
+                                        <input type="checkbox" checked={currentPara.useCustomLeadIn} onChange={(e) => updateBodyParagraph(currentBodyParagraph, 'useCustomLeadIn', e.target.checked)} className="w-5 h-5" />
+                                        Use my custom lead-in
+                                    </label>
+                                </div>
+                                {!currentPara.useCustomLeadIn && (
+                                    <div className="space-y-2">
+                                        {leadInTemplates.map((template, idx) => (
+                                            <button key={idx} onClick={() => updateBodyParagraph(currentBodyParagraph, 'leadIn', template)}
+                                                className={`w-full p-3 text-left rounded-lg border-3 transition-all font-semibold ${currentPara.leadIn === template ? 'bg-yellow-400 text-cyan-900 border-yellow-600 shadow-lg scale-105' : 'bg-white border-cyan-300 hover:bg-cyan-100'}`}>
+                                                {template}
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
+                                <p className="text-sm text-white/90 mt-3 italic">Remember: Who is speaking? What chapter? What's happening?</p>
+                            </div>
+                            <div className="bg-gradient-to-br from-purple-400 to-purple-700 p-6 rounded-2xl shadow-xl">
+                                <h3 className="font-bold mb-3 text-white text-xl">Q - Quote</h3>
+                                <textarea value={currentPara.quote} onChange={(e) => updateBodyParagraph(currentBodyParagraph, 'quote', e.target.value)}
+                                    placeholder='Enter your quote here (e.g., "It was the best of times...")'
+                                    className="w-full p-4 border-4 border-purple-300 rounded-lg focus:border-yellow-400 focus:outline-none text-lg" rows={3} />
+                            </div>
+                            <div className="bg-gradient-to-br from-indigo-400 to-indigo-700 p-6 rounded-2xl shadow-xl">
+                                <h3 className="font-bold mb-3 text-white text-xl">C - Citation</h3>
+                                <input type="text" value={currentPara.citation} onChange={(e) => updateBodyParagraph(currentBodyParagraph, 'citation', e.target.value)}
+                                    placeholder="Enter the title of your source (e.g., To Kill a Mockingbird)"
+                                    className="w-full p-4 border-4 border-indigo-300 rounded-lg focus:border-yellow-400 focus:outline-none text-lg" />
+                            </div>
+                            {((currentPara.useCustomTransition && currentPara.customTransition) || (!currentPara.useCustomTransition && currentPara.transition)) &&
+                             ((currentPara.useCustomLeadIn && currentPara.customLeadIn) || (!currentPara.useCustomLeadIn && currentPara.leadIn)) &&
+                             currentPara.quote && currentPara.citation && (
+                                <div className="bg-gradient-to-r from-green-400 to-emerald-600 p-6 rounded-2xl border-4 border-yellow-400 shadow-2xl">
+                                    <h3 className="font-bold text-2xl mb-3 text-white flex items-center gap-2"><Star className="w-7 h-7 text-yellow-300" /> Your Complete Evidence Sentence:</h3>
+                                    <p className="text-xl leading-relaxed text-white">
+                                        <span className="font-bold">{currentPara.useCustomTransition ? currentPara.customTransition : currentPara.transition}</span>{' '}
+                                        <span className="font-semibold">{currentPara.useCustomLeadIn ? currentPara.customLeadIn : currentPara.leadIn}</span>{' '}
+                                        <span className="italic bg-white/20 px-2 py-1 rounded">"{currentPara.quote}"</span>{' '}
+                                        <span className="font-semibold">({currentPara.citation})</span>
+                                    </p>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                );
+            };
+
+            const renderEEE = () => {
+                const currentEEE = eeePractice[currentBodyParagraph];
+                const elaborationStarters = ["This means that…","In other words,…","This example shows that…","This is important because…","From this detail, we can understand that…"];
+                const extensionStarters = ["This supports the idea that…","This connects to the main argument because…","This proves the claim that…","This detail reinforces the idea that…","Because of this evidence, it is clear that…"];
+                return (
+                    <div className="space-y-6">
+                        <div className="bg-gradient-to-r from-orange-500 to-red-500 p-4 rounded-xl text-white">
+                            <p className="text-white"><strong className="text-xl">Practice the E-E-E Strategy!</strong><br />Evidence → Elaboration → Extension (Complete all three for 75 bonus points!)</p>
+                        </div>
+                        <div className="bg-gradient-to-br from-purple-100 to-pink-100 p-4 rounded-xl">
+                            <label className="font-bold text-lg mb-2 block">Working on Body Paragraph:</label>
+                            <div className="flex gap-2">
+                                {[0,1,2].map((idx) => (
+                                    <button key={idx} onClick={() => setCurrentBodyParagraph(idx)}
+                                        className={`flex-1 py-3 px-4 rounded-lg font-bold text-lg transition-all ${currentBodyParagraph === idx ? 'bg-gradient-to-r from-orange-600 to-red-600 text-white shadow-lg scale-105' : 'bg-white text-gray-700 hover:bg-orange-200'}`}>
+                                        Paragraph {idx + 1}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                        <div className="bg-gradient-to-br from-blue-400 to-blue-700 p-6 rounded-2xl shadow-xl">
+                            <h3 className="font-bold text-2xl mb-3 text-white flex items-center gap-2">
+                                <span className="bg-white text-blue-600 w-10 h-10 rounded-full flex items-center justify-center">1</span> Evidence
+                            </h3>
+                            <p className="text-white/90 mb-3">Your complete TLQC quote from the Evidence tab will appear here automatically:</p>
+                            <div className="bg-white/20 backdrop-blur-sm p-3 rounded-lg mb-3">
+                                <p className="text-white font-semibold mb-1">📍 Showing Evidence for: <span className="bg-yellow-400 text-blue-900 px-2 py-1 rounded">Paragraph {currentBodyParagraph + 1}</span></p>
+                                <p className="text-white/80 text-sm">{bodyParagraphs[currentBodyParagraph].quote ? '✅ Quote found in TLQC' : '⚠️ No quote yet - go to Evidence tab to add one'}</p>
+                            </div>
+                            <div className="mb-3">
+                                <button onClick={() => syncTLQCToEEE(currentBodyParagraph)} className="bg-white text-blue-700 px-4 py-2 rounded-lg font-semibold hover:bg-blue-50 transition-all shadow-md">🔄 Refresh Evidence from TLQC</button>
+                                <p className="text-white/80 text-sm mt-2 italic">Click this button if your evidence doesn't match what you entered in the Evidence (TLQC) tab</p>
+                            </div>
+                            <textarea value={currentEEE.evidence} onChange={(e) => updateEEE(currentBodyParagraph, 'evidence', e.target.value)}
+                                placeholder="Your complete evidence sentence from TLQC will appear here..."
+                                className="w-full p-4 border-4 border-blue-300 rounded-lg focus:border-yellow-400 focus:outline-none text-lg" rows={4} />
+                        </div>
+                        <div className="bg-gradient-to-br from-yellow-100 to-orange-100 p-6 rounded-2xl border-4 border-orange-400">
+                            <h3 className="font-bold text-2xl text-orange-700 mb-4">💡 Elaboration Strategy Options:</h3>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                {elaborationStrategies.map((strategy, idx) => (
+                                    <div key={idx} className="bg-white p-4 rounded-xl shadow-sm">
+                                        <h4 className="font-bold text-lg text-orange-700 mb-2">{strategy.name}</h4>
+                                        <p className="text-gray-700 text-sm mb-2">{strategy.description}</p>
+                                        <div className="bg-orange-50 p-2 rounded border-l-4 border-orange-500">
+                                            <p className="text-xs font-semibold text-gray-600 mb-1">Example:</p>
+                                            <p className="text-gray-800 italic text-sm">{strategy.example}</p>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                        <div className="bg-gradient-to-br from-purple-400 to-purple-700 p-6 rounded-2xl shadow-xl">
+                            <h3 className="font-bold text-2xl mb-3 text-white flex items-center gap-2">
+                                <span className="bg-white text-purple-600 w-10 h-10 rounded-full flex items-center justify-center">2</span> Elaboration
+                            </h3>
+                            <div className="bg-yellow-300 text-gray-900 p-3 rounded-lg mb-3 font-semibold">
+                                💡 The more you write in your own words, the more points you earn!<br/>• 10+ words = 10 points<br/>• 30+ words = 25 points<br/>• 50+ words = 35 points<br/>• 75+ words = 50 points
+                            </div>
+                            <div className="bg-purple-50 p-4 rounded-xl border-2 border-yellow-400 mb-3">
+                                <h4 className="font-bold text-purple-800 mb-2">🟨 Elaborating on Evidence - Sentence Starters:</h4>
+                                <div className="grid grid-cols-1 gap-2">
+                                    {elaborationStarters.map((starter, idx) => (
+                                        <button key={idx} onClick={() => { const ce = eeePractice[currentBodyParagraph].elaboration || ''; const ne = [...eeePractice]; if (!ce.includes(starter)) { ne[currentBodyParagraph].elaboration = starter + ' ' + ce; setEeePractice(ne); } }}
+                                            className="text-left p-2 bg-white rounded-lg border-2 border-purple-300 hover:bg-purple-100 hover:border-purple-500 transition-all text-gray-800 font-medium">{starter}</button>
+                                    ))}
+                                </div>
+                            </div>
+                            <p className="text-white/90 mb-3">Explain what it means and how it connects to your claim:</p>
+                            <textarea value={currentEEE.elaboration} onChange={(e) => updateEEE(currentBodyParagraph, 'elaboration', e.target.value)}
+                                placeholder="Explain how this evidence supports your argument. What does it mean? Why does it matter?"
+                                className="w-full p-4 border-4 border-purple-300 rounded-lg focus:border-yellow-400 focus:outline-none text-lg" rows={4} />
+                        </div>
+                        <div className="bg-gradient-to-br from-green-400 to-green-700 p-6 rounded-2xl shadow-xl">
+                            <h3 className="font-bold text-2xl mb-3 text-white flex items-center gap-2">
+                                <span className="bg-white text-green-600 w-10 h-10 rounded-full flex items-center justify-center">3</span> Extension
+                            </h3>
+                            <div className="bg-yellow-300 text-gray-900 p-3 rounded-lg mb-3 font-semibold">
+                                💡 Earn bonus points for detailed analysis!<br/>• 10+ words = 10 points<br/>• 20+ words = 20 points<br/>• 35+ words = 30 points
+                            </div>
+                            <div className="bg-green-50 p-4 rounded-xl border-2 border-purple-400 mb-3">
+                                <h4 className="font-bold text-green-800 mb-2">🟪 Connecting Evidence Back to Thesis - Sentence Starters:</h4>
+                                <div className="grid grid-cols-1 gap-2">
+                                    {extensionStarters.map((starter, idx) => (
+                                        <button key={idx} onClick={() => { const ce = eeePractice[currentBodyParagraph].extension || ''; const ne = [...eeePractice]; if (!ce.includes(starter)) { ne[currentBodyParagraph].extension = starter + ' ' + ce; setEeePractice(ne); } }}
+                                            className="text-left p-2 bg-white rounded-lg border-2 border-green-300 hover:bg-green-100 hover:border-green-500 transition-all text-gray-800 font-medium">{starter}</button>
+                                    ))}
+                                </div>
+                            </div>
+                            <p className="text-white/90 mb-3">Connect it back to your thesis and the bigger picture:</p>
+                            <textarea value={currentEEE.extension} onChange={(e) => updateEEE(currentBodyParagraph, 'extension', e.target.value)}
+                                placeholder="Link this back to your main argument. How does this prove your thesis?"
+                                className="w-full p-4 border-4 border-green-300 rounded-lg focus:border-yellow-400 focus:outline-none text-lg" rows={4} />
+                        </div>
+                        {currentEEE.evidence && currentEEE.elaboration && currentEEE.extension && (
+                            <div className="bg-gradient-to-r from-yellow-400 to-orange-500 p-6 rounded-2xl border-4 border-green-500 shadow-2xl">
+                                <h3 className="font-bold text-2xl mb-4 text-white flex items-center gap-2"><Trophy className="w-8 h-8" /> Complete EEE Paragraph Preview:</h3>
+                                <div className="bg-white p-5 rounded-xl space-y-3 text-lg">
+                                    <p className="text-gray-800"><strong className="text-blue-600">Evidence:</strong> {currentEEE.evidence}</p>
+                                    <p className="text-gray-800"><strong className="text-purple-600">Elaboration:</strong> {currentEEE.elaboration}</p>
+                                    <p className="text-gray-800"><strong className="text-green-600">Extension:</strong> {currentEEE.extension}</p>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                );
+            };
+
+            const renderIntroConclusion = () => {
+                const introStarters = ["Have you ever wondered...","Imagine a world where...","Did you know that...","What if I told you that...","Many people believe that..."];
+                const conclusionStarters = ["In conclusion, this shows that…","Overall, it is clear that…","As a result of these reasons, we can see that…","In the end, this topic reminds us that…","Clearly, the evidence proves that…"];
+                return (
+                    <div className="space-y-6">
+                        <div className="bg-gradient-to-br from-yellow-100 to-orange-100 p-5 rounded-2xl border-4 border-yellow-400 shadow-lg">
+                            <h3 className="font-bold text-xl text-orange-800 mb-2 flex items-center gap-2"><Trophy className="w-6 h-6" /> Earn Points in Scaffolded Mode!</h3>
+                            <p className="text-gray-700 font-semibold mb-2">Complete your introduction (30+ words): <span className="text-blue-600">+50 points</span><br/>Complete your conclusion (30+ words): <span className="text-purple-600">+50 points</span></p>
+                            <p className="text-gray-700 text-sm">💡 Bonus: Use academic vocabulary throughout your essay to earn 10-20 extra points per word!</p>
+                        </div>
+                        <div className="bg-gradient-to-br from-blue-400 to-blue-700 p-6 rounded-2xl shadow-xl">
+                            <h3 className="font-bold text-2xl mb-4 text-white">📝 Write Your Introduction</h3>
+                            <div className="space-y-4">
+                                <div className="bg-white/20 backdrop-blur-sm p-4 rounded-xl text-white">
+                                    <h4 className="font-semibold text-xl mb-2">Tips:</h4>
+                                    <ol className="list-decimal list-inside space-y-2"><li>Start with a hook (question, fact, or interesting statement)</li><li>Introduce your topic</li><li>End with your thesis statement</li></ol>
+                                </div>
+                                <div className="bg-cyan-50 p-4 rounded-xl border-2 border-cyan-400">
+                                    <h4 className="font-bold text-cyan-800 mb-2">💡 Hook Sentence Starters:</h4>
+                                    <div className="grid grid-cols-1 gap-2">
+                                        {introStarters.map((starter, idx) => (
+                                            <button key={idx} onClick={() => { if (!introduction.includes(starter)) setIntroduction(starter + ' ' + introduction); }}
+                                                className="text-left p-2 bg-white rounded-lg border-2 border-cyan-300 hover:bg-cyan-100 hover:border-cyan-500 transition-all text-gray-800 font-medium">{starter}</button>
+                                        ))}
+                                    </div>
+                                </div>
+                                <textarea value={introduction} onChange={(e) => { const old = introduction; setIntroduction(e.target.value); checkVocabulary(e.target.value); const wc = e.target.value.trim().split(/\s+/).length; if (wc >= 30 && (!old || old.trim().split(/\s+/).length < 30)) addPoints(50, '🎉 Introduction Complete! Great start!'); }}
+                                    placeholder="Write your introduction here... Start with a hook to grab your reader's attention!"
+                                    className="w-full p-4 border-4 border-blue-300 rounded-xl focus:border-yellow-400 focus:outline-none text-lg" rows={6} />
+                                <div className="bg-red-100 p-4 rounded-xl border-l-8 border-red-400">
+                                    <p className="font-semibold text-red-700 mb-2 text-lg">❌ Weak Introduction:</p>
+                                    <p className="text-gray-700 italic">"School uniforms are a topic that has been debated for years."</p>
+                                </div>
+                                <div className="bg-green-100 p-4 rounded-xl border-l-8 border-green-400">
+                                    <p className="font-semibold text-green-700 mb-2 text-lg">✓ Stronger Introduction:</p>
+                                    <p className="text-gray-700 italic">"Imagine walking into school where everyone looks the same. Some might argue that this takes away individuality, but school uniforms can actually help students focus more on their studies and create a sense of equality."</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="bg-gradient-to-br from-purple-400 to-purple-700 p-6 rounded-2xl shadow-xl">
+                            <h3 className="font-bold text-2xl mb-4 text-white">🎯 Write Your Conclusion</h3>
+                            <div className="space-y-4">
+                                <div className="bg-white/20 backdrop-blur-sm p-4 rounded-xl text-white">
+                                    <h4 className="font-semibold text-xl mb-2">Tips:</h4>
+                                    <ol className="list-decimal list-inside space-y-2"><li>Restate your thesis using different words</li><li>Summarize key points from body paragraphs</li><li>End with a final thought or call to action</li></ol>
+                                </div>
+                                <div className="bg-purple-50 p-4 rounded-xl border-2 border-purple-400">
+                                    <h4 className="font-bold text-purple-800 mb-2">💡 Conclusion Sentence Starters:</h4>
+                                    <div className="grid grid-cols-1 gap-2">
+                                        {conclusionStarters.map((starter, idx) => (
+                                            <button key={idx} onClick={() => { if (!conclusion.includes(starter)) setConclusion(starter + ' ' + conclusion); }}
+                                                className="text-left p-2 bg-white rounded-lg border-2 border-purple-300 hover:bg-purple-100 hover:border-purple-500 transition-all text-gray-800 font-medium">{starter}</button>
+                                        ))}
+                                    </div>
+                                </div>
+                                <textarea value={conclusion} onChange={(e) => { const old = conclusion; setConclusion(e.target.value); checkVocabulary(e.target.value); const wc = e.target.value.trim().split(/\s+/).length; if (wc >= 30 && (!old || old.trim().split(/\s+/).length < 30)) addPoints(50, '🏁 Conclusion Complete! You finished strong!'); }}
+                                    placeholder="Write your conclusion here... Restate your thesis and leave your reader with something to think about!"
+                                    className="w-full p-4 border-4 border-purple-300 rounded-xl focus:border-yellow-400 focus:outline-none text-lg" rows={6} />
+                                <div className="bg-red-100 p-4 rounded-xl border-l-8 border-red-400">
+                                    <p className="font-semibold text-red-700 mb-2 text-lg">❌ Weak Conclusion:</p>
+                                    <p className="text-gray-700 italic">"In conclusion, school uniforms are good."</p>
+                                </div>
+                                <div className="bg-green-100 p-4 rounded-xl border-l-8 border-green-400">
+                                    <p className="font-semibold text-green-700 mb-2 text-lg">✓ Stronger Conclusion:</p>
+                                    <p className="text-gray-700 italic">"In conclusion, school uniforms promote equality, reduce distractions, and allow students to focus on their academic success. By adopting uniforms, schools can create an environment that prioritizes learning over appearances."</p>
+                                </div>
+                                <div className="bg-yellow-100 p-4 rounded-xl border-l-4 border-yellow-500">
+                                    <p className="text-yellow-900 font-semibold">⚠️ Important: Don't introduce new ideas in the conclusion!</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                );
+            };
+
+            const renderVocabTracker = () => {
+                const vocabByCategory = {};
+                usedVocab.forEach(vocab => { if (!vocabByCategory[vocab.category]) vocabByCategory[vocab.category] = []; vocabByCategory[vocab.category].push(vocab); });
+                const totalVocabPoints = usedVocab.reduce((sum, vocab) => sum + vocab.points, 0);
+                return (
+                    <div className="space-y-6">
+                        <div className="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 p-6 rounded-2xl shadow-2xl text-white text-center">
+                            <Trophy className="w-16 h-16 mx-auto mb-3" />
+                            <h3 className="font-bold text-3xl mb-2">Academic Vocabulary Tracker</h3>
+                            <p className="text-xl mb-4">Earn bonus points by using sophisticated academic language!</p>
+                            <div className="bg-white/20 backdrop-blur-sm p-4 rounded-xl inline-block">
+                                <div className="text-4xl font-bold">{usedVocab.length}</div>
+                                <div className="text-lg">Vocabulary Words Used</div>
+                                <div className="text-2xl font-bold mt-2">{totalVocabPoints} Bonus Points!</div>
+                            </div>
+                        </div>
+                        {usedVocab.length === 0 ? (
+                            <div className="bg-yellow-50 border-4 border-yellow-400 p-4 rounded-xl">
+                                <p className="text-gray-700"><strong>💡 Pro Tip:</strong> Use academic vocabulary in your writing to earn bonus points! Check the word banks below for ideas, then use them naturally in your essay sections.</p>
+                            </div>
+                        ) : (
+                            <div className="bg-white p-6 rounded-2xl shadow-xl border-4 border-purple-400">
+                                <h4 className="font-bold text-2xl text-purple-600 mb-4">🎉 Words You've Used:</h4>
+                                {Object.entries(vocabByCategory).map(([category, words]) => (
+                                    <div key={category} className="mb-4">
+                                        <h5 className="font-semibold text-lg text-gray-700 mb-2">{category}</h5>
+                                        <div className="flex flex-wrap gap-2">
+                                            {words.map((vocab, idx) => (
+                                                <span key={idx} className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-4 py-2 rounded-full font-semibold shadow-md">
+                                                    {vocab.word} <span className="text-yellow-300">+{vocab.points}</span>
+                                                </span>
+                                            ))}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                        <div className="bg-gradient-to-br from-blue-50 to-purple-50 p-6 rounded-2xl border-4 border-blue-300">
+                            <h4 className="font-bold text-2xl text-blue-700 mb-4">📚 Academic Vocabulary Word Banks</h4>
+                            <p className="text-gray-700 mb-4">Use these words in your writing to earn bonus points! Each word is worth 10-20 points.</p>
+                            <div className="space-y-4">
+                                {Object.entries(vocabularyLists).map(([key, list]) => (
+                                    <div key={key} className="bg-white p-4 rounded-xl shadow-sm">
+                                        <h5 className="font-bold text-lg mb-2 text-gray-800 flex items-center justify-between">
+                                            <span>{list.category}</span>
+                                            <span className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-3 py-1 rounded-full text-sm">+{list.points} points each</span>
+                                        </h5>
+                                        <div className="flex flex-wrap gap-2">
+                                            {list.words.map((word, idx) => {
+                                                const isUsed = usedVocab.some(v => v.word === word);
+                                                return (
+                                                    <span key={idx} className={`px-3 py-1 rounded-lg font-medium text-sm ${isUsed ? 'bg-green-100 text-green-700 border-2 border-green-400 line-through' : 'bg-gray-100 text-gray-700 border-2 border-gray-300'}`}>
+                                                        {word}
+                                                    </span>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                        <div className="bg-gradient-to-r from-green-400 to-emerald-600 p-4 rounded-xl text-white">
+                            <p className="text-white"><strong className="text-xl">💪 Challenge Yourself!</strong><br />Try to use at least 10 different academic vocabulary words throughout your essay. The more sophisticated your language, the stronger your writing becomes!</p>
+                        </div>
+                    </div>
+                );
+            };
+
+            // ─────────────────────────────────────────────────────────────────
+            // FULL ESSAY — each section is ONE paragraph, text flows together
+            // ─────────────────────────────────────────────────────────────────
+            const renderFullEssay = () => {
+                const getTransitionText = (para) => para.useCustomTransition ? para.customTransition : para.transition;
+                const getLeadInText    = (para) => para.useCustomLeadIn    ? para.customLeadIn    : para.leadIn;
+                const topicSentenceTransitions = ["First and foremost,", "Additionally,", "Furthermore,"];
+
+                // Build each body paragraph as a single continuous string
+                const buildBodyParagraph = (idx) => {
+                    const para  = bodyParagraphs[idx];
+                    const eee   = eeePractice[idx];
+                    const reason = reasons[idx];
+                    const parts = [];
+
+                    // Topic sentence
+                    if (reason && claim) {
+                        parts.push(`${topicSentenceTransitions[idx]} ${claim} ${selectedConjunctions[idx]} ${reason}.`);
+                    }
+
+                    // Evidence sentence (from TLQC)
+                    const t = getTransitionText(para);
+                    const l = getLeadInText(para);
+                    const q = para.quote;
+                    const c = para.citation;
+                    if (t || l || q) {
+                        const evParts = [];
+                        if (t) evParts.push(t);
+                        if (l) evParts.push(l);
+                        if (q) evParts.push(`"${q}"`);
+                        if (c) evParts.push(`(${c})`);
+                        parts.push(evParts.join(' ').trim());
+                    } else if (eee.evidence) {
+                        // fallback: use EEE evidence field if TLQC not filled
+                        parts.push(eee.evidence);
+                    }
+
+                    // Elaboration
+                    if (eee.elaboration) parts.push(eee.elaboration);
+
+                    // Extension
+                    if (eee.extension) parts.push(eee.extension);
+
+                    return parts.join(' ');
+                };
+
+                return (
+                    <div className="space-y-6">
+                        <div className="bg-gradient-to-r from-purple-600 to-pink-600 p-6 rounded-2xl shadow-2xl text-white text-center">
+                            <Trophy className="w-16 h-16 mx-auto mb-3" />
+                            <h3 className="font-bold text-3xl mb-2">Your Complete Essay!</h3>
+                            <p className="text-xl">Copy and paste your essay below into Google Docs</p>
+                        </div>
+
+                        <div className="essay-page">
+                            {freeWriteMode ? (
+                                // Free Write Mode — already free-form paragraphs
+                                <>
+                                    {freeWriteParagraphs.intro      && <p className="essay-paragraph">{freeWriteParagraphs.intro}</p>}
+                                    {freeWriteParagraphs.body1      && <p className="essay-paragraph">{freeWriteParagraphs.body1}</p>}
+                                    {freeWriteParagraphs.body2      && <p className="essay-paragraph">{freeWriteParagraphs.body2}</p>}
+                                    {freeWriteParagraphs.body3      && <p className="essay-paragraph">{freeWriteParagraphs.body3}</p>}
+                                    {freeWriteParagraphs.conclusion && <p className="essay-paragraph">{freeWriteParagraphs.conclusion}</p>}
+                                </>
+                            ) : (
+                                // Scaffolded Mode — merge all sections per paragraph
+                                <>
+                                    {/* Introduction */}
+                                    {introduction && <p className="essay-paragraph">{introduction}</p>}
+
+                                    {/* Body Paragraphs — each is ONE <p> */}
+                                    {[0, 1, 2].map((idx) => {
+                                        const text = buildBodyParagraph(idx);
+                                        if (!text.trim()) return null;
+                                        return <p key={idx} className="essay-paragraph">{text}</p>;
+                                    })}
+
+                                    {/* Conclusion */}
+                                    {conclusion && <p className="essay-paragraph">{conclusion}</p>}
+                                </>
+                            )}
+                        </div>
+
+                        <div className="bg-gradient-to-r from-green-400 to-emerald-600 p-6 rounded-2xl text-white text-center">
+                            <Star className="w-12 h-12 mx-auto mb-3" />
+                            <p className="text-xl font-bold">Great work! Select all the text above and copy it to Google Docs.</p>
+                            <p className="text-lg mt-2">Final Points: {points}</p>
+                            <p className="text-sm mt-2 opacity-90">Tip: Press Ctrl+A (or Cmd+A) in the white box, then Ctrl+C (or Cmd+C) to copy</p>
+                        </div>
+                    </div>
+                );
+            };
+
+            const renderFreeWrite = () => {
+                const paragraphPrompts = {
+                    intro:      { title: "Introduction Paragraph", color: "from-blue-400 to-blue-600",     tips: ["Start with a hook to grab attention","Introduce your topic","End with your thesis statement"] },
+                    body1:      { title: "Body Paragraph 1",        color: "from-green-400 to-green-600",   tips: ["Begin with a topic sentence","Include evidence (quotes/examples)","Explain how evidence supports your thesis"] },
+                    body2:      { title: "Body Paragraph 2",        color: "from-purple-400 to-purple-600", tips: ["Start with a transition","Present new evidence","Analyze and connect to your main argument"] },
+                    body3:      { title: "Body Paragraph 3",        color: "from-orange-400 to-orange-600", tips: ["Use a transition word/phrase","Provide final supporting evidence","Show how this strengthens your thesis"] },
+                    conclusion: { title: "Conclusion Paragraph",    color: "from-pink-400 to-pink-600",     tips: ["Restate your thesis in new words","Summarize main points","End with a memorable final thought"] }
+                };
+                const allParagraphsComplete = Object.values(freeWriteParagraphs).every(p => p.trim().length > 0);
+                return (
+                    <div className="space-y-6">
+                        <div className="bg-gradient-to-r from-indigo-500 to-purple-600 p-6 rounded-2xl shadow-xl text-white text-center">
+                            <h2 className="text-3xl font-bold mb-2">✍️ Free Write Mode</h2>
+                            <p className="text-lg">Write your essay freely without scaffolds. Complete all five paragraphs to see your final essay!</p>
+                        </div>
+                        <div className="bg-gradient-to-br from-yellow-100 to-orange-100 p-6 rounded-2xl border-4 border-yellow-400 shadow-xl">
+                            <h3 className="font-bold text-2xl text-orange-800 mb-3 flex items-center gap-2"><Trophy className="w-7 h-7" /> How to Earn Points in Free Write Mode</h3>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div className="bg-white p-4 rounded-xl shadow-sm">
+                                    <h4 className="font-bold text-lg text-purple-700 mb-2">📏 Word Count</h4>
+                                    <ul className="text-gray-700 text-sm space-y-1"><li>• 30-49 words: <span className="font-bold text-blue-600">30 points</span></li><li>• 50-74 words: <span className="font-bold text-green-600">50 points</span></li><li>• 75-99 words: <span className="font-bold text-orange-600">70 points</span></li><li>• 100+ words: <span className="font-bold text-purple-600">100 points</span></li></ul>
+                                </div>
+                                <div className="bg-white p-4 rounded-xl shadow-sm">
+                                    <h4 className="font-bold text-lg text-indigo-700 mb-2">✅ Capitalization</h4>
+                                    <ul className="text-gray-700 text-sm space-y-1"><li>• First word capitalized: <span className="font-bold text-indigo-600">+10 points</span></li><li>• Proper nouns capitalized: <span className="font-bold text-indigo-600">+10 points</span></li><li>• "I" always capitalized: <span className="font-bold text-indigo-600">+10 points</span></li></ul>
+                                </div>
+                                <div className="bg-white p-4 rounded-xl shadow-sm">
+                                    <h4 className="font-bold text-lg text-green-700 mb-2">📝 Grammar & Mechanics</h4>
+                                    <ul className="text-gray-700 text-sm space-y-1"><li>• Ends with punctuation: <span className="font-bold text-green-600">+10 points</span></li><li>• Complete sentences: <span className="font-bold text-green-600">+20 points</span></li><li>• No run-ons: <span className="font-bold text-green-600">+10 points</span></li></ul>
+                                </div>
+                            </div>
+                            <p className="text-center text-orange-800 font-semibold mt-4 text-lg">💡 Maximum per paragraph: 100 base + 60 bonus = 160 points × 5 = 800 total points!</p>
+                        </div>
+                        {Object.entries(paragraphPrompts).map(([key, prompt]) => (
+                            <div key={key} className={`bg-gradient-to-br ${prompt.color} p-6 rounded-2xl shadow-xl`}>
+                                <h3 className="font-bold text-2xl mb-3 text-white">{prompt.title}</h3>
+                                <div className="bg-white/20 backdrop-blur-sm p-4 rounded-xl text-white mb-3">
+                                    <h4 className="font-semibold mb-2">💡 Quick Tips:</h4>
+                                    <ul className="list-disc list-inside space-y-1 text-sm">{prompt.tips.map((tip, idx) => <li key={idx}>{tip}</li>)}</ul>
+                                </div>
+                                <textarea value={freeWriteParagraphs[key]}
+                                    onChange={(e) => {
+                                        const oldText = freeWriteParagraphs[key];
+                                        const newText = e.target.value;
+                                        setFreeWriteParagraphs({...freeWriteParagraphs, [key]: newText});
+                                        const oldWC = oldText.trim().split(/\s+/).length;
+                                        const newWC = newText.trim().split(/\s+/).length;
+                                        if (newWC >= 100 && oldWC < 100) { const r = checkGrammarAndMechanics(newText, prompt.title); addPoints(r.points, `${prompt.title}: ${r.achievements.join(', ')} (+${r.points} pts)`); }
+                                        else if (newWC >= 75 && oldWC < 75) { const r = checkGrammarAndMechanics(newText, prompt.title); addPoints(r.points, `${prompt.title}: ${r.achievements.join(', ')} (+${r.points} pts)`); }
+                                        else if (newWC >= 50 && oldWC < 50) { const r = checkGrammarAndMechanics(newText, prompt.title); addPoints(r.points, `${prompt.title}: ${r.achievements.join(', ')} (+${r.points} pts)`); }
+                                        else if (newWC >= 30 && oldWC < 30) { const r = checkGrammarAndMechanics(newText, prompt.title); addPoints(r.points, `${prompt.title}: ${r.achievements.join(', ')} (+${r.points} pts)`); }
+                                    }}
+                                    placeholder={`Write your ${prompt.title.toLowerCase()} here...`}
+                                    className="w-full p-4 border-4 border-white/40 rounded-xl focus:border-yellow-400 focus:outline-none text-lg"
+                                    rows={8} style={{fontFamily: 'Georgia, serif'}} />
+                                <div className="mt-2 text-white/90 text-sm">Word count: {freeWriteParagraphs[key].trim() ? freeWriteParagraphs[key].trim().split(/\s+/).length : 0}</div>
+                            </div>
+                        ))}
+                        {allParagraphsComplete && (
+                            <div className="bg-gradient-to-r from-green-400 to-emerald-600 p-6 rounded-2xl text-white text-center shadow-xl">
+                                <Trophy className="w-16 h-16 mx-auto mb-3" />
+                                <h3 className="text-2xl font-bold mb-2">🎉 All Paragraphs Complete!</h3>
+                                <p className="text-lg mb-4">Click the "🏆 Full Essay" button above to see your compiled essay!</p>
+                                <button onClick={() => setActiveSection('full-essay')} className="bg-white text-green-600 px-8 py-3 rounded-xl font-bold text-lg hover:bg-green-50 transition-all shadow-lg">View Complete Essay →</button>
+                            </div>
+                        )}
+                    </div>
+                );
+            };
+
+            return (
+                <div className="max-w-6xl mx-auto p-6 bg-gradient-to-br from-pink-100 via-purple-100 to-blue-100 min-h-screen">
+                    <div className="text-center mb-8">
+                        <h1 className="text-6xl font-bold bg-gradient-to-r from-purple-600 via-pink-600 to-red-600 bg-clip-text text-transparent mb-3">Essay Builder</h1>
+                        <p className="text-2xl text-gray-700 font-semibold">Master the 5-Paragraph Essay!</p>
+                        <div className="mt-6 flex justify-center">
+                            <div className="bg-white p-2 rounded-xl shadow-lg inline-flex gap-2">
+                                <button onClick={() => setFreeWriteMode(false)} className={`px-6 py-3 rounded-lg font-bold text-lg transition-all ${!freeWriteMode ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>📚 Scaffolded Mode</button>
+                                <button onClick={() => setFreeWriteMode(true)}  className={`px-6 py-3 rounded-lg font-bold text-lg transition-all ${freeWriteMode  ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>✍️ Free Write Mode</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    {renderGameStats()}
+
+                    {!freeWriteMode ? (
+                        <>
+                            <div className="flex flex-wrap gap-3 justify-center mb-6">
+                                {[
+                                    { id: 'thesis',           label: '📋 Thesis',            color: 'from-blue-500 to-blue-700'    },
+                                    { id: 'tlqc',             label: '📝 Evidence',           color: 'from-green-500 to-green-700'  },
+                                    { id: 'eee',              label: '💭 Elaboration',        color: 'from-orange-500 to-red-600'   },
+                                    { id: 'intro-conclusion', label: '✍️ Intro & Conclusion', color: 'from-purple-500 to-purple-700' },
+                                    { id: 'vocab',            label: '📚 Vocabulary',         color: 'from-indigo-500 to-purple-700' },
+                                    { id: 'full-essay',       label: '🏆 Full Essay',         color: 'from-pink-500 to-red-600'     }
+                                ].map((section) => (
+                                    <button key={section.id} onClick={() => setActiveSection(section.id)}
+                                        className={`px-6 py-4 rounded-xl font-bold text-lg transition-all shadow-lg hover:scale-105 ${activeSection === section.id ? `bg-gradient-to-r ${section.color} text-white scale-110 shadow-2xl` : 'bg-white text-gray-700 hover:bg-gray-100'}`}>
+                                        {section.label}
+                                    </button>
+                                ))}
+                            </div>
+                            <div className="shadow-2xl border-4 border-purple-400 bg-white rounded-xl">
+                                <div className="p-8">
+                                    {activeSection === 'thesis'           && renderThesisCreator()}
+                                    {activeSection === 'tlqc'             && renderTLQC()}
+                                    {activeSection === 'eee'              && renderEEE()}
+                                    {activeSection === 'intro-conclusion' && renderIntroConclusion()}
+                                    {activeSection === 'vocab'            && renderVocabTracker()}
+                                    {activeSection === 'full-essay'       && renderFullEssay()}
+                                </div>
+                            </div>
+                            <div className="mt-8 text-center">
+                                <p className="text-lg font-semibold text-gray-700">💡 Work through each section to build your complete essay and earn maximum points!</p>
+                            </div>
+                        </>
+                    ) : (
+                        <>
+                            <div className="flex justify-center mb-6">
+                                <button onClick={() => setActiveSection('full-essay')}
+                                    className={`px-6 py-4 rounded-xl font-bold text-lg transition-all shadow-lg ${activeSection === 'full-essay' ? 'bg-gradient-to-r from-pink-500 to-red-600 text-white scale-110 shadow-2xl' : 'bg-white text-gray-700 hover:bg-gray-100 hover:scale-105'}`}>
+                                    🏆 View Full Essay
+                                </button>
+                            </div>
+                            <div className="shadow-2xl border-4 border-purple-400 bg-white rounded-xl">
+                                <div className="p-8">
+                                    {activeSection === 'full-essay' ? renderFullEssay() : renderFreeWrite()}
+                                </div>
+                            </div>
+                            <div className="mt-8 text-center">
+                                <p className="text-lg font-semibold text-gray-700">✍️ Write freely! Complete all five paragraphs to see your compiled essay.</p>
+                            </div>
+                        </>
+                    )}
+                </div>
+            );
+        }
+
+        ReactDOM.render(<EssayBuilder />, document.getElementById('root'));
+    </script>
+</body>
+</html>
